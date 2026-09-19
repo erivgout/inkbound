@@ -1,0 +1,11 @@
+.godot/
+builds/
+*.keystore
+*.jks
+.DS_Store
+export_credentials.cfg
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
