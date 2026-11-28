@@ -108,7 +108,10 @@ func run():
 		b.hero_move = 1
 		b.update(0.1)
 		check(hero.x > old_x, "Manual hero movement")
-		b.add_unit(Content.unit(0), 1, hero.x + 50)
+		b.hero_game.spawn_foe("scrib", hero.x + 50.0)
+		# Hero-mode rule (Ink Trial): the ability is paid for with a full INK gauge, not a cooldown timer.
+		check(not b.hero_skill(), "Hero ability %d needs a full ink gauge" % id)
+		b.hero_game.ink = 100.0
 		check(b.hero_skill(), "Hero ability %d" % id)
 		b.damage_unit(hero, 100000)
 		check(b.ended and not b.won, "Hero death ends mission")
@@ -122,10 +125,18 @@ func run():
 	b.time = 120
 	b.update(0.1)
 	check(b.ended and b.won, "Last stand timer victory")
+	# Hero-mode rule (Ink Trial): victory is felling THE BLOTTED KING in round five; kill counts no longer end the run.
 	b = Battle.new(fresh(), "Hero", 1, 99)
-	b.kills = b.hero_goal
+	b.kills = 500
 	b.update(0.1)
-	check(b.ended and b.won, "Hero kill objective")
+	check(not b.ended, "Hero trial is not won by kill count")
+	b.hero_game.round_no = 5
+	b.hero_game.phase = "fight"
+	b.hero_game._spawn_boss()
+	b.hero_game.boss.invuln = 0.0
+	b.hero_game.hit_foe(b.hero_game.boss, 1000000.0, {"raw": true})
+	for tick in 90: b.update(1.0 / 30)
+	check(b.ended and b.won, "Hero boss defeat wins the trial")
 	b = Battle.new(fresh(), "Hell", 1, 99)
 	b.time = 200
 	b.update(0.1)
