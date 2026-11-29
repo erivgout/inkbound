@@ -6,6 +6,12 @@ A playable, Android-focused Godot lane-defense game inspired by the broad mechan
 
 Version **0.3.0**. See the [release notes](docs/RELEASE_NOTES_v0.3.0.md) for what changed and [verification](docs/VERIFICATION.md) for what was and was not checked.
 
+## Play in a browser (iPhone included)
+
+**<https://erivgout.github.io/inkbound/>**
+
+On an iPhone, open the link in Safari, then use **Share → Add to Home Screen** to launch it like an app, and hold the phone sideways. Progress is stored by the browser: clearing website data erases it, a home-screen copy may keep a separate save from the Safari tab, and Safari can delete data for sites left unvisited. The web version has no vibration and no master volume limiter. It has not been tried on a real iPhone; see [verification](docs/VERIFICATION.md).
+
 ## Play on Android or Windows
 
 The v0.3.0 builds are attached to the GitHub release: `inkbound-0.3.0-debug.apk` for Android and `Inkbound-0.3.0-windows-x64.zip` for Windows (a single `Inkbound.exe`, no installer). They are not stored in the repository; `builds/` is ignored.
@@ -87,13 +93,15 @@ Both thumbs work at once: move with one, attack or dodge with the other.
 
 Open `project.godot` in Godot 4. The project was built and tested with **Godot 4.7.2** (Compatibility renderer). Run the main scene with F5. No plugins or third-party scripts are required.
 
-Two export presets are configured: `Android` (version name 0.3.0, version code 3) and `Windows Desktop` (x86_64, game data embedded in the exe). Both need matching Godot export templates; Android also needs Java 17, the Android SDK (platform-tools and build-tools) and a debug keystore set in Editor Settings:
+Three export presets are configured: `Android` (version name 0.3.0, version code 3), `Windows Desktop` (x86_64, game data embedded in the exe) and `Web` (single-threaded, installable as a web app; the published copy is the export folder pushed to the `gh-pages` branch). All need matching Godot export templates; Android also needs Java 17, the Android SDK (platform-tools and build-tools) and a debug keystore set in Editor Settings:
 
 ```sh
 mkdir -p builds/windows
 godot --headless --editor --path . --import --quit
 godot --headless --path . --export-debug Android builds/inkbound-debug.apk
 godot --headless --path . --export-release "Windows Desktop" builds/windows/Inkbound.exe
+mkdir -p builds/web
+godot --headless --path . --export-release "Web" builds/web/index.html
 ```
 
 Publishing to Google Play requires your own release signing key and an AAB/Gradle export setup; neither store publication nor credentials are included. See [Godot's Android export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html).

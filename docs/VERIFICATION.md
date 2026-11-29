@@ -127,6 +127,14 @@ Display strings that tests matched by substring were reworded to sentence case; 
 - **Nobody has listened to the new audio.** It was verified numerically only; whether it sounds good, is balanced against the music, or is annoying over a long session is unknown. Haptics were checked through a log, not felt.
 - **All balance evidence comes from scripted players, not people.** There was no playtest by a first-time player, and no measurement of how hard the campaign, the Ink Trial or Boss Rush feels to a person.
 
+### Web build and Android Back fix — 2026-11-28
+
+- **Android Back (found on a Samsung SM-S928U):** the 0.3.0 APK on the release quit the game on Back, because `SceneTree.quit_on_go_back` was left at its default (`true`); v0.2.0 had the same code. On that phone the APK installed, launched, won the first battle by touch, paid the reward and evolved a unit before the Back press. Fixed in `scripts/main.gd`; the fix has not been retried on the phone.
+- **Web startup crash in WebKit:** adding the `AudioEffectHardLimiter` to the Master bus made the web export run out of memory during startup in WebKit (Chromium was unaffected, and an empty project started fine). The limiter is now skipped on web only.
+- **Browser checks:** Playwright 1.55 with its Windows WebKit build (iPhone 15 Pro landscape emulation) and its Chromium build, audio suppressed. Both loaded the game, opened stage 1 and played about 20 seconds of battle by emulated touch, and returned to camp after a reload; the "turn sideways" cover showed in portrait in Chromium. In WebKit the save file was read back from IndexedDB after the reload. Headless frame rates were about 56 (Chromium) and 19 (WebKit) and say nothing about a real iPhone. WebKit logged "driver doesn't support sample playback" for sounds and WebGL `glBlitFramebuffer` messages (the latter also appear with an empty project).
+- **Not checked:** a real iPhone or Safari, sound in any browser, Add to Home Screen, and a battle played to the end on web.
+- `test_runner.gd` (413 checks), `ui_smoke.gd` and `audio.gd` pass after both changes.
+
 ### Builds — 2026-11-28
 
 Exported with Godot 4.7.2 (Steam build, same commit `ed1daf0bf`) and its bundled export templates, Temurin JDK 17.0.21 and Android SDK build-tools 36.0.0.

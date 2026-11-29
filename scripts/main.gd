@@ -74,6 +74,8 @@ func _ready():
 		profile.data = profile.defaults()
 		profile.data.tutorial_seen = true
 	get_tree().auto_accept_quit = false
+	# Godot quits on Android Back by default; without this the handler in _notification never gets a say.
+	get_tree().quit_on_go_back = false
 	UI.game = self
 	var theme_data = Theme.new()
 	theme_data.default_font = body_font
@@ -506,6 +508,9 @@ func _notification(what):
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if screen == "battle": pause_battle()
 		elif is_instance_valid(overlay): close_modal()
+		elif screen == "home":
+			profile.save()
+			get_tree().quit()
 		else: show_home()
 
 func _exit_tree():

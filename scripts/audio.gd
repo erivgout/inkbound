@@ -301,7 +301,8 @@ func _setup_buses():
 		comp.gain = 2.0
 		AudioServer.add_bus_effect(sfx, comp)
 	var master := AudioServer.get_bus_index("Master")
-	if AudioServer.get_bus_effect_count(master) == 0:
+	# Not on web: adding the limiter there makes Godot 4.7.2 run out of memory during startup in WebKit (the engine behind iPhone browsers).
+	if AudioServer.get_bus_effect_count(master) == 0 and not OS.has_feature("web"):
 		for cls in ["AudioEffectHardLimiter", "AudioEffectLimiter"]:
 			if ClassDB.class_exists(cls):
 				var lim = ClassDB.instantiate(cls)
